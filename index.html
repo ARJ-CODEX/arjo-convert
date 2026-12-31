@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ARJO Convert</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <img class="topbar-icon" src="icon-192.png" alt="">
+  <div class="topbar-titles">
+    <h1>ARJO Convert</h1>
+    <p>Offline file converter for Linux</p>
+  </div>
+  <span id="runBadge" class="badge" hidden>Converting…</span>
+</header>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu" hidden>
+  <div class="drawer-head">
+    <img class="drawer-icon" src="icon-192.png" alt="">
+    <strong>ARJO Convert</strong>
+    <button id="drawerClose" class="icon-btn" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer-nav">
+    <button data-view="convert" class="nav-item is-active">Convert</button>
+    <button data-view="presets" class="nav-item">Presets</button>
+    <button data-view="history" class="nav-item">History</button>
+    <button data-view="settings" class="nav-item">Settings</button>
+    <button data-view="guide" class="nav-item">Guide</button>
+  </nav>
+  <div class="drawer-foot">
+    <nav class="arj-links" aria-label="A.R.J links">
+      <a href="https://github.com/ARJ-CODEX" data-external="https://github.com/ARJ-CODEX" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a href="https://arj-apps.pages.dev" data-external="https://arj-apps.pages.dev" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+      <a href="https://arj-donate.pages.dev" data-external="https://arj-donate.pages.dev" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+    </nav>
+    <p class="arj-copy">© A.R.J</p>
+  </div>
+</aside>
+
+<main id="main" class="main">
+  <!-- Convert -->
+  <section id="view-convert" class="view">
+    <div id="dropZone" class="drop-zone" tabindex="0" role="button"
+         aria-label="Add files. Activate to browse, or drop files here.">
+      <p class="drop-title">Drop files here, or click to browse</p>
+      <p class="drop-sub">PNG · JPG · WebP · Markdown · TXT · HTML · JSON · CSV · ZIP — converted locally, nothing is uploaded.</p>
+    </div>
+
+    <div class="toolbar">
+      <label class="field grow">
+        <span>Preset</span>
+        <select id="presetSelect" aria-label="Apply a preset"></select>
+      </label>
+      <button id="applyPresetBtn" class="btn btn-ghost">Apply preset</button>
+      <button id="zipAllBtn" class="btn btn-ghost" disabled>Archive all into one ZIP</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="field grow">
+        <span>Output folder <em>(empty = next to each source file)</em></span>
+        <input id="outputDir" type="text" readonly placeholder="Next to each source file">
+      </label>
+      <button id="pickDirBtn" class="btn btn-ghost">Choose…</button>
+      <button id="clearDirBtn" class="btn btn-ghost">Clear</button>
+    </div>
+
+    <div class="queue-head">
+      <h2>Batch queue <span id="queueCount" class="muted"></span></h2>
+      <div class="queue-actions">
+        <button id="clearDoneBtn" class="btn btn-ghost btn-small">Clear finished</button>
+        <button id="clearAllBtn" class="btn btn-ghost btn-small">Clear all</button>
+      </div>
+    </div>
+    <div id="queue" class="queue"></div>
+    <p id="queueEmpty" class="empty-state">No files yet. Add images, text, data files or a ZIP archive to begin.</p>
+
+    <div class="run-bar">
+      <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+      <button id="cancelBtn" class="btn btn-danger" hidden>Cancel</button>
+      <button id="convertBtn" class="btn btn-primary" disabled>Convert all</button>
+    </div>
+
+    <details class="formats-box">
+      <summary>Supported conversions (only these are implemented)</summary>
+      <ul id="formatsList" class="formats-list"></ul>
+    </details>
+  </section>
+
+  <!-- Presets -->
+  <section id="view-presets" class="view" hidden>
+    <h2>Presets</h2>
+    <p class="muted">A preset sets the target format and image options for every queued file that supports that target. Files that do not support it keep their current target and are reported.</p>
+    <div id="presetList" class="card-list"></div>
+    <h3>New preset</h3>
+    <div class="form-grid">
+      <label class="field"><span>Name</span><input id="newPresetName" type="text" maxlength="80" placeholder="My preset"></label>
+      <label class="field"><span>Target format</span><select id="newPresetTarget"></select></label>
+      <label class="field"><span>Image quality (1–100)</span><input id="newPresetQuality" type="number" min="1" max="100" value="85"></label>
+      <label class="field"><span>Max width px (0 = keep)</span><input id="newPresetWidth" type="number" min="0" max="20000" value="0"></label>
+      <label class="field"><span>Max height px (0 = keep)</span><input id="newPresetHeight" type="number" min="0" max="20000" value="0"></label>
+    </div>
+    <button id="addPresetBtn" class="btn btn-primary">Save preset</button>
+    <p id="presetStatus" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- History -->
+  <section id="view-history" class="view" hidden>
+    <div class="queue-head">
+      <h2>History</h2>
+      <button id="clearHistoryBtn" class="btn btn-ghost btn-small">Clear history</button>
+    </div>
+    <div id="historyList" class="card-list"></div>
+    <p id="historyEmpty" class="empty-state">No conversions yet. Finished and failed conversions are recorded here on this device only.</p>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view" hidden>
+    <h2>Settings</h2>
+    <div class="form-grid">
+      <label class="field"><span>Default image quality (1–100)</span>
+        <input id="setQuality" type="number" min="1" max="100"></label>
+      <label class="field"><span>Max image width px (0 = keep)</span>
+        <input id="setWidth" type="number" min="0" max="20000"></label>
+      <label class="field"><span>Max image height px (0 = keep)</span>
+        <input id="setHeight" type="number" min="0" max="20000"></label>
+      <label class="field"><span>If the output already exists</span>
+        <select id="setOverwrite">
+          <option value="rename">Keep both (rename new file)</option>
+          <option value="skip">Skip that file</option>
+          <option value="overwrite">Overwrite the existing file</option>
+        </select></label>
+      <label class="field"><span>CSV delimiter when reading</span>
+        <select id="setDelimiter">
+          <option value="auto">Detect automatically</option>
+          <option value=",">Comma</option>
+          <option value=";">Semicolon</option>
+          <option value="&#9;">Tab</option>
+        </select></label>
+      <label class="field check-field">
+        <input id="setInfer" type="checkbox">
+        <span>CSV to JSON: convert numbers and true/false to typed values</span>
+      </label>
+    </div>
+    <p class="muted">No queued file is ever overwritten, even with the overwrite option; such a result is saved under a new name instead. Settings, presets and history are stored locally in the app data folder.</p>
+    <button id="saveSettingsBtn" class="btn btn-primary">Save settings</button>
+    <p id="settingsStatus" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Guide -->
+  <section id="view-guide" class="view" hidden>
+    <h2>Guide</h2>
+    <div id="guideBody" class="guide-body"></div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <nav class="arj-links" aria-label="A.R.J links">
+    <a href="https://github.com/ARJ-CODEX" data-external="https://github.com/ARJ-CODEX" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a href="https://arj-apps.pages.dev" data-external="https://arj-apps.pages.dev" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a>
+    <a href="https://arj-donate.pages.dev" data-external="https://arj-donate.pages.dev" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a>
+  </nav>
+  <p class="arj-copy">© A.R.J</p>
+</footer>
+
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

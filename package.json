@@ -1,0 +1,100 @@
+{
+  "name": "arjo-convert",
+  "version": "1.0.0",
+  "description": "ARJO Convert: offline file converter for Linux. Images (PNG, JPG, WebP), Markdown, text, HTML, JSON, CSV and ZIP, with batch queue, presets and history.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "xvfb-run -a electron --no-sandbox .",
+    "dist:linux": "umask 022 && electron-builder --linux AppImage deb --x64"
+  },
+  "author": "A.R.J",
+  "dependencies": {
+    "adm-zip": "^0.7.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/ARJ-CODEX/arjo-convert",
+  "private": true,
+  "desktopName": "ARJO Convert",
+  "build": {
+    "appId": "com.arj.arjo-convert",
+    "productName": "ARJO Convert",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/sharp/**",
+      "node_modules/@img/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "index.html",
+      "style.css",
+      "app.js",
+      "guide.js",
+      "arj-home.webp",
+      "arj-donate.webp",
+      "icon-192.png",
+      "icon-512.png",
+      "LICENSE",
+      "GUIDE.md",
+      "package.json"
+    ],
+    "linux": {
+      "artifactName": "ARJO-Convert-${version}-linux-${arch}.${ext}",
+      "category": "Utility",
+      "description": "ARJO Convert: offline file converter for Linux. Images (PNG, JPG, WebP), Markdown, text, HTML, JSON, CSV and ZIP, with batch queue, presets and history. https://github.com/ARJ-CODEX",
+      "synopsis": "Offline file converter for images, text, data and ZIP archives.",
+      "maintainer": "A.R.J <ARJ-CODEX@users.noreply.github.com>",
+      "icon": "icon-512.png",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Name": "ARJO Convert",
+          "Comment": "Offline converter for images, text, data and ZIP archives",
+          "Categories": "Utility;FileTools;",
+          "Keywords": "convert;converter;image;png;jpg;webp;markdown;csv;json;zip;offline;",
+          "StartupWMClass": "ARJO Convert"
+        }
+      },
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libdrm2",
+        "libgbm1",
+        "libasound2"
+      ],
+      "compression": "gz"
+    },
+    "afterPack": "scripts/after-pack.js"
+  }
+}
